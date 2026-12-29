@@ -1,7 +1,7 @@
 <div align="center">
 
 <h1 align="center">
-  <img src="public/favicon.svg" alt="GreenBasket logo" width="56" height="56" />
+  <img src="public/favicon.svg" alt="GreenBasket logo" width="48" height="48" align="absmiddle" />
   GreenBasket
 </h1>
 
