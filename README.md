@@ -1,6 +1,9 @@
 <div align="center">
 
-# 🥦 GreenBasket
+<h1 align="center">
+  <img src="public/favicon.svg" alt="GreenBasket logo" width="56" height="56" />
+  GreenBasket
+</h1>
 
 ### Smart Grocery Marketplace & Delivery System — Frontend
 
