@@ -1,0 +1,73 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  --color-brand: #137000;
+  --color-brand-dark: #0d4f00;
+  --color-olive: #6f9023;
+  --color-mint: #d5e5d1;
+  --color-paper: #f7f9f6;
+  --color-ink: #12261a;
+  --color-muted: #55655a;
+  --color-deal: #c2371f;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    isolation: isolate; /* keeps the -z-10 backdrop above the page background */
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-olive);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-5;
+  }
+  .heading {
+    @apply text-2xl font-semibold text-ink sm:text-3xl;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium transition duration-200 hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-55;
+  }
+  .btn-primary {
+    @apply bg-brand text-white shadow-lg shadow-brand/25 hover:bg-brand-dark;
+  }
+  .btn-soft {
+    @apply bg-mint text-brand-dark hover:bg-mint/70;
+  }
+  .btn-danger {
+    @apply bg-red-50 text-deal hover:bg-red-100;
+  }
+  .btn-sm {
+    @apply px-4 py-1.5 text-xs;
+  }
+  .card {
+    @apply rounded-2xl border border-mint bg-white;
+  }
+  .input {
+    @apply w-full rounded-xl border border-mint bg-white px-4 py-2.5 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20;
+  }
+  .skeleton {
+    @apply animate-pulse rounded-xl bg-mint/60;
+  }
+}
+
+/* 3D stage used by the hero and the cards */
+.stage {
+  perspective: 1100px;
+}
+.stage-3d {
+  transform-style: preserve-3d;
+}
