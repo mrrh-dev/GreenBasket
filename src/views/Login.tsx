@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import toast from 'react-hot-toast';
 import { AuthCard, GoogleButton } from '../components/AuthCard';
-import { Field, SubmitButton } from '../components/ui';
+import { Field, PasswordField, SubmitButton } from '../components/ui';
 import { authClient } from '../lib/auth-client';
 import { clearToken, errorMessage } from '../lib/api';
 
@@ -50,10 +50,9 @@ export default function Login() {
           autoComplete="email"
           required
         />
-        <Field
+        <PasswordField
           label="Password"
           name="password"
-          type="password"
           autoComplete="current-password"
           required
         />

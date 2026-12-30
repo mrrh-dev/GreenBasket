@@ -1,8 +1,8 @@
 'use client';
 
-import { AlertCircle, Loader2, ShoppingBasket } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff, Loader2, ShoppingBasket } from 'lucide-react';
 import { motion } from 'motion/react';
-import type { InputHTMLAttributes, ReactNode } from 'react';
+import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import Link from 'next/link';
 import type { Page } from '../types';
 
@@ -142,6 +142,51 @@ export function Field({
       />
       {error && <span className="mt-1 block text-xs text-deal">{error}</span>}
     </label>
+  );
+}
+
+export function PasswordField({
+  label,
+  error,
+  id,
+  ...props
+}: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {
+  label: string;
+  error?: string;
+}) {
+  const autoId = useId();
+  const inputId = id ?? autoId;
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <div className="text-sm font-medium">
+      <label htmlFor={inputId} className="block">
+        {label}
+      </label>
+      <div className="relative mt-1">
+        <input
+          id={inputId}
+          type={visible ? 'text' : 'password'}
+          className="input pr-11 font-normal"
+          aria-invalid={Boolean(error)}
+          {...props}
+        />
+        <button
+          type="button"
+          onClick={() => setVisible((v) => !v)}
+          aria-label={visible ? 'Hide password' : 'Show password'}
+          aria-pressed={visible}
+          className="absolute inset-y-0 right-0 grid w-11 place-content-center rounded-r-xl text-muted transition hover:text-brand"
+        >
+          {visible ? (
+            <EyeOff className="size-4" aria-hidden />
+          ) : (
+            <Eye className="size-4" aria-hidden />
+          )}
+        </button>
+      </div>
+      {error && <span className="mt-1 block text-xs text-deal">{error}</span>}
+    </div>
   );
 }
 
