@@ -1,14 +1,17 @@
 'use client';
 
 import {
+  ArrowRight,
   ChevronLeft,
   ChevronRight,
   Leaf,
+  Search,
   ShieldCheck,
+  ShoppingBasket,
   Tag,
   Truck,
 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Hero } from '../components/Hero';
@@ -40,10 +43,45 @@ const BENEFITS = [
 ] as const;
 
 const STEPS = [
-  ['Choose', 'Browse stores and add what you need to your basket.'],
-  ['Check out', 'Enter your address and pick card or cash.'],
-  ['Receive', 'Your store confirms, packs and delivers the order.'],
-];
+  [
+    Search,
+    'Choose',
+    'Browse stores and add what you need to your basket.',
+  ],
+  [
+    ShoppingBasket,
+    'Check out',
+    'Enter your address and pick card or cash.',
+  ],
+  [
+    Truck,
+    'Receive',
+    'Your store confirms, packs and delivers the order.',
+  ],
+] as const;
+
+const CATEGORY_GRID_LIMIT = 8;
+
+function SectionIntro({
+  eyebrow,
+  title,
+  text,
+}: {
+  eyebrow: string;
+  title: string;
+  text: string;
+}) {
+  return (
+    <div className="mb-8 max-w-2xl">
+      <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-brand">
+        <span className="h-px w-6 bg-brand" aria-hidden />
+        {eyebrow}
+      </p>
+      <h2 className="heading mt-2">{title}</h2>
+      <p className="mt-2 text-sm leading-6 text-muted">{text}</p>
+    </div>
+  );
+}
 
 function Products({ query }: { query: string }) {
   const state = useFetch<Page<Product>>(`/products?${query}`);
@@ -254,8 +292,279 @@ function Offer({ product }: { product: Product }) {
   );
 }
 
-export default function Home() {
+function CategoryTile({
+  category,
+  index,
+  reduced,
+}: {
+  category: Category;
+  index: number;
+  reduced: boolean;
+}) {
+  return (
+    <motion.div
+      initial={reduced ? false : { opacity: 0, y: 20 }}
+      whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-60px' }}
+      transition={{ duration: 0.45, delay: index * 0.06, ease: 'easeOut' }}
+    >
+      <Link
+        href={`/shop?category=${category._id}`}
+        className="group relative block aspect-[4/3] overflow-hidden rounded-2xl border border-mint bg-mint shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand/20 focus-visible:-translate-y-1"
+      >
+        {category.image ? (
+          <img
+            src={category.image}
+            alt=""
+            loading="lazy"
+            className="absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-110"
+          />
+        ) : (
+          <div className="absolute inset-0 grid place-items-center bg-mint text-brand-dark">
+            <Leaf
+              className="absolute right-4 top-4 size-10 text-brand/20"
+              aria-hidden
+            />
+            <span className="text-4xl font-semibold text-brand-dark/75">
+              {category.name.charAt(0).toUpperCase()}
+            </span>
+          </div>
+        )}
+        <div
+          className="absolute inset-0 bg-linear-to-t from-ink/90 via-ink/30 to-transparent"
+          aria-hidden
+        />
+        <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 p-4">
+          <span className="line-clamp-2 text-sm font-semibold text-white drop-shadow-sm sm:text-base">
+            {category.name}
+          </span>
+          <span className="grid size-9 shrink-0 place-content-center rounded-full bg-white/95 text-brand shadow-sm transition duration-300 group-hover:translate-x-1">
+            <ArrowRight className="size-4" aria-hidden />
+          </span>
+        </div>
+      </Link>
+    </motion.div>
+  );
+}
+
+function CategoryCarousel({
+  categories,
+  reduced,
+}: {
+  categories: Category[];
+  reduced: boolean;
+}) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
+
+  const update = () => {
+    const track = trackRef.current;
+    if (!track) return;
+    setCanPrev(track.scrollLeft > 1);
+    setCanNext(track.scrollLeft + track.clientWidth < track.scrollWidth - 1);
+  };
+
+  useEffect(() => {
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, [categories.length]);
+
+  const scroll = (direction: -1 | 1) => {
+    const track = trackRef.current;
+    if (!track) return;
+    track.scrollBy({
+      left:
+        direction * Math.max(Math.round(track.clientWidth * 0.8), 260),
+      behavior: 'smooth',
+    });
+  };
+
+  return (
+    <div className="relative">
+      <div
+        ref={trackRef}
+        onScroll={update}
+        role="region"
+        aria-label="Categories carousel"
+        tabIndex={0}
+        className="no-scrollbar -mx-1 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto px-1 pb-2 pt-1"
+      >
+        {categories.map((category, i) => (
+          <div
+            key={category._id}
+            className="w-60 shrink-0 snap-start sm:w-64"
+          >
+            <CategoryTile category={category} index={i} reduced={reduced} />
+          </div>
+        ))}
+      </div>
+
+      <button
+        type="button"
+        aria-label="Previous categories"
+        className="absolute left-2 top-1/2 z-10 grid size-10 -translate-y-1/2 place-content-center rounded-full border border-mint bg-white text-brand shadow-lg transition hover:bg-mint/60 disabled:pointer-events-none disabled:opacity-0"
+        disabled={!canPrev}
+        onClick={() => scroll(-1)}
+      >
+        <ChevronLeft className="size-5" />
+      </button>
+      <button
+        type="button"
+        aria-label="Next categories"
+        className="absolute right-2 top-1/2 z-10 grid size-10 -translate-y-1/2 place-content-center rounded-full border border-mint bg-white text-brand shadow-lg transition hover:bg-mint/60 disabled:pointer-events-none disabled:opacity-0"
+        disabled={!canNext}
+        onClick={() => scroll(1)}
+      >
+        <ChevronRight className="size-5" />
+      </button>
+    </div>
+  );
+}
+
+function ShopByCategory() {
   const categories = useFetch<Category[]>('/categories');
+  const reduced = useReducedMotion() ?? false;
+
+  return (
+    <section>
+      <SectionIntro
+        eyebrow="Browse"
+        title="Shop by category"
+        text="Find fresh picks sorted by the aisles you shop most."
+      />
+      <Async
+        state={categories}
+        skeleton={<SkeletonGrid count={4} className="aspect-[4/3]" />}
+      >
+        {(list) =>
+          list.length ? (
+            list.length <= CATEGORY_GRID_LIMIT ? (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {list.map((category, i) => (
+                  <CategoryTile
+                    key={category._id}
+                    category={category}
+                    index={i}
+                    reduced={reduced}
+                  />
+                ))}
+              </div>
+            ) : (
+              <CategoryCarousel categories={list} reduced={reduced} />
+            )
+          ) : (
+            <EmptyState title="No categories yet" />
+          )
+        }
+      </Async>
+    </section>
+  );
+}
+
+function HowItWorks() {
+  const reduced = useReducedMotion() ?? false;
+
+  return (
+    <section className="rounded-3xl bg-mint/60 p-5 sm:p-8 lg:p-10">
+      <SectionIntro
+        eyebrow="Simple steps"
+        title="How it works"
+        text="From your basket to your doorstep in three easy steps."
+      />
+      <ol className="relative grid gap-10 md:grid-cols-3 md:gap-6">
+        <div
+          className="pointer-events-none absolute inset-x-[16%] top-6 hidden md:block"
+          aria-hidden
+        >
+          <motion.div
+            className="border-t-2 border-dashed border-brand/35"
+            initial={reduced ? false : { scaleX: 0 }}
+            whileInView={reduced ? undefined : { scaleX: 1 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.9, ease: 'easeOut' }}
+            style={{ transformOrigin: 'left' }}
+          />
+        </div>
+
+        {STEPS.map(([Icon, title, text], i) => (
+          <motion.li
+            key={title}
+            className="relative pl-16 md:pl-0 md:text-center"
+            initial={reduced ? false : { opacity: 0, y: 24 }}
+            whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.45, delay: i * 0.12, ease: 'easeOut' }}
+          >
+            {i < STEPS.length - 1 && (
+              <span
+                aria-hidden
+                className="absolute -bottom-10 left-6 top-12 -translate-x-1/2 border-l-2 border-dashed border-brand/35 md:hidden"
+              />
+            )}
+            <span className="absolute left-0 top-0 grid size-12 place-content-center rounded-full bg-white text-brand shadow-sm ring-4 ring-mint md:static md:mx-auto">
+              <Icon className="size-5" aria-hidden />
+            </span>
+            <span
+              className="block text-5xl font-semibold leading-none text-brand/15 md:mt-5 md:text-6xl"
+              aria-hidden
+            >
+              0{i + 1}
+            </span>
+            <h3 className="mt-4 text-lg font-semibold md:mt-5">{title}</h3>
+            <p className="mt-2 text-sm leading-6 text-muted">{text}</p>
+          </motion.li>
+        ))}
+      </ol>
+      <div className="mt-10 flex justify-center">
+        <Link className="btn btn-primary" href="/shop">
+          Start shopping <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+function WhyChoose() {
+  const reduced = useReducedMotion() ?? false;
+
+  return (
+    <section>
+      <SectionIntro
+        eyebrow="Why us"
+        title="Why choose GreenBasket?"
+        text="Everything you need for a simpler, fresher grocery run."
+      />
+      <div className="grid gap-5 sm:grid-cols-2">
+        {BENEFITS.map(([Icon, title, text], i) => (
+          <motion.div
+            key={title}
+            className="h-full"
+            initial={reduced ? false : { opacity: 0, y: 24 }}
+            whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.45, delay: i * 0.08, ease: 'easeOut' }}
+          >
+            <div className="card group relative h-full overflow-hidden p-6 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand/15">
+              <Icon
+                className="pointer-events-none absolute -bottom-6 -right-5 size-36 text-brand/[0.07]"
+                aria-hidden
+              />
+              <span className="grid size-12 place-content-center rounded-2xl bg-mint text-brand">
+                <Icon className="size-6" aria-hidden />
+              </span>
+              <h3 className="mt-5 text-lg font-semibold">{title}</h3>
+              <p className="mt-2 text-sm leading-6 text-muted">{text}</p>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export default function Home() {
   const stores = useFetch<Store[]>('/stores');
 
   return (
@@ -270,69 +579,11 @@ export default function Home() {
 
         <SpecialOffers />
 
-        <Reveal>
-          <h2 className="heading mb-6">Why choose GreenBasket?</h2>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {BENEFITS.map(([Icon, title, text]) => (
-              <TiltCard key={title} className="card h-full p-6">
-                <Icon className="size-9 text-brand" />
-                <h3 className="mt-4 font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-muted">{text}</p>
-              </TiltCard>
-            ))}
-          </div>
-        </Reveal>
+        <WhyChoose />
 
-        <Reveal>
-          <h2 className="heading mb-6">How it works</h2>
-          <ol className="grid gap-5 md:grid-cols-3">
-            {STEPS.map(([title, text], i) => (
-              <li key={title} className="flex gap-4">
-                <span className="grid size-11 shrink-0 place-content-center rounded-full bg-brand font-semibold text-white">
-                  {i + 1}
-                </span>
-                <div>
-                  <h3 className="font-semibold">{title}</h3>
-                  <p className="text-sm leading-6 text-muted">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </Reveal>
+        <HowItWorks />
 
-        <Reveal>
-          <h2 className="heading mb-6">Shop by category</h2>
-          <Async
-            state={categories}
-            skeleton={<SkeletonGrid count={4} className="h-14" />}
-          >
-            {(list) =>
-              list.length ? (
-                <div className="flex flex-wrap gap-3">
-                  {list.map((c) => (
-                    <motion.div key={c._id} whileHover={{ y: -4 }}>
-                      <Link
-                        href={`/shop?category=${c._id}`}
-                        className="card flex items-center gap-3 px-5 py-3 text-sm font-medium"
-                      >
-                        {c.image && (
-                          <img
-                            src={c.image}
-                            alt=""
-                            className="size-8 rounded-full object-cover"
-                          />
-                        )}
-                        {c.name}
-                      </Link>
-                    </motion.div>
-                  ))}
-                </div>
-              ) : (
-                <EmptyState title="No categories yet" />
-              )
-            }
-          </Async>
-        </Reveal>
+        <ShopByCategory />
 
         <Reveal>
           <h2 className="heading mb-6">Our grocery stores</h2>

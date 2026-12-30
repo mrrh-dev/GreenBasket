@@ -306,7 +306,7 @@ function CategoryForm({
       />
       <ImageUpload value={image} onChange={setImage} />
       <div className="flex gap-3 sm:col-span-2">
-        <SubmitButton busy={busy}>Save category</SubmitButton>
+        <SubmitButton busy={busy || !image}>Save category</SubmitButton>
         <button type="button" className="btn btn-soft" onClick={onCancel}>
           Close
         </button>
