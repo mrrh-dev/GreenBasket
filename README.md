@@ -1,7 +1,7 @@
 <div align="center">
 
 <h1 align="center">
-  <img src="public/favicon.svg" alt="GreenBasket logo" width="48" height="48" align="text-bottom" />
+  <img src="public/favicon.svg" alt="GreenBasket logo" width="48" height="48" align="text-center" />
   GreenBasket
 </h1>
 
@@ -64,7 +64,7 @@ This repository contains the **client application** — a Next.js App Router fro
 
 - **Animated Hero Slider** — three grocery-themed slides with smooth motion transitions, 3D tilt effects and responsive layouts.
 - **Dynamic Home Page** — featured products, special offers with original vs. discounted prices, benefits, "How it works", shop-by-category and store listings.
-- **Advanced Shop Page** — debounced search, category filter, store filter, price range, *In stock only* and *On sale only* toggles, sorting (newest, price, name) and **pagination** with URL-persistent filters.
+- **Advanced Shop Page** — debounced search, category filter, store filter, price range, _In stock only_ and _On sale only_ toggles, sorting (newest, price, name) and **pagination** with URL-persistent filters.
 - **Product Details Page** — full product information, store details, stock availability and Add to Cart; protected route that redirects guests to login and returns them afterwards.
 - **Live Cart** — navbar cart counter, quantity increase/decrease, item removal, and automatic price recalculation.
 - **Checkout** — delivery address form followed by payment selection (**Cash on Delivery** or **Stripe Checkout**), with an order summary sidebar.
@@ -76,17 +76,17 @@ This repository contains the **client application** — a Next.js App Router fro
 - **Google Social Login** via OAuth.
 - **Forgot / Reset Password** flow with secure email links (30-minute token expiry).
 - Password validation (minimum 6 characters, one uppercase, one lowercase) with inline errors.
-- Role selection during registration (*Normal User* / *Store Manager*); admin accounts are seeded on the server.
+- Role selection during registration (_Normal User_ / _Store Manager_); admin accounts are seeded on the server.
 - Session-based route guards with role-based dashboard redirects and return-to-intended-route support.
 - Deactivated accounts are blocked from signing in.
 
 ### 📊 Role-Based Dashboards
 
-| Role | Highlights |
-|---|---|
-| **Admin** | Dynamic overview stats, manage store managers & customers (activate/deactivate), stores, categories, products, orders, transactions with status filtering, and profile management. |
-| **Store Manager** | Store overview stats, manage own store products (edit / delete), add products with image upload, update order statuses, and profile management. |
-| **Customer** | Personal overview stats, cart, checkout, order history with cancellation, and profile management. |
+| Role              | Highlights                                                                                                                                                                         |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Admin**         | Dynamic overview stats, manage store managers & customers (activate/deactivate), stores, categories, products, orders, transactions with status filtering, and profile management. |
+| **Store Manager** | Store overview stats, manage own store products (edit / delete), add products with image upload, update order statuses, and profile management.                                    |
+| **Customer**      | Personal overview stats, cart, checkout, order history with cancellation, and profile management.                                                                                  |
 
 - Dashboard statistics are served dynamically from the backend (MongoDB aggregation pipelines).
 - Interactive **Recharts** bar charts with accessible table alternatives.
@@ -113,19 +113,19 @@ This repository contains the **client application** — a Next.js App Router fro
 
 ## 🛠 Tech Stack
 
-| Category | Technology |
-|---|---|
-| **Framework** | Next.js 16 (App Router) |
-| **UI Library** | React 19 |
-| **Language** | TypeScript 5.9 |
-| **Styling** | Tailwind CSS 4 |
+| Category           | Technology                                                  |
+| ------------------ | ----------------------------------------------------------- |
+| **Framework**      | Next.js 16 (App Router)                                     |
+| **UI Library**     | React 19                                                    |
+| **Language**       | TypeScript 5.9                                              |
+| **Styling**        | Tailwind CSS 4                                              |
 | **Authentication** | BetterAuth (with MongoDB adapter, JWT plugin, Google OAuth) |
-| **Database** | MongoDB (shared with the Express API) |
-| **Animations** | Motion (Framer Motion) |
-| **Charts** | Recharts |
-| **Icons** | Lucide React |
-| **Notifications** | React Hot Toast |
-| **Email** | Nodemailer |
+| **Database**       | MongoDB (shared with the Express API)                       |
+| **Animations**     | Motion (Framer Motion)                                      |
+| **Charts**         | Recharts                                                    |
+| **Icons**          | Lucide React                                                |
+| **Notifications**  | React Hot Toast                                             |
+| **Email**          | Nodemailer                                                  |
 
 ---
 
@@ -133,26 +133,26 @@ This repository contains the **client application** — a Next.js App Router fro
 
 ### Dependencies
 
-| Package | Purpose |
-|---|---|
-| `next` | React framework with App Router, server routes and rewrites |
-| `react`, `react-dom` | UI rendering |
-| `better-auth` | Authentication, sessions, OAuth and password reset |
-| `@better-auth/mongo-adapter` | MongoDB adapter for BetterAuth |
-| `mongodb` | Database driver for BetterAuth storage |
-| `nodemailer` | Sending password reset emails via SMTP |
-| `motion` | Animations, transitions and reduced-motion support |
-| `lucide-react` | Icon library |
-| `react-hot-toast` | Toast notifications |
-| `recharts` | Dashboard charts |
+| Package                      | Purpose                                                     |
+| ---------------------------- | ----------------------------------------------------------- |
+| `next`                       | React framework with App Router, server routes and rewrites |
+| `react`, `react-dom`         | UI rendering                                                |
+| `better-auth`                | Authentication, sessions, OAuth and password reset          |
+| `@better-auth/mongo-adapter` | MongoDB adapter for BetterAuth                              |
+| `mongodb`                    | Database driver for BetterAuth storage                      |
+| `nodemailer`                 | Sending password reset emails via SMTP                      |
+| `motion`                     | Animations, transitions and reduced-motion support          |
+| `lucide-react`               | Icon library                                                |
+| `react-hot-toast`            | Toast notifications                                         |
+| `recharts`                   | Dashboard charts                                            |
 
 ### Dev Dependencies
 
-| Package | Purpose |
-|---|---|
-| `typescript` | Static typing |
-| `tailwindcss`, `@tailwindcss/postcss` | Utility-first styling and PostCSS integration |
-| `@types/node`, `@types/react`, `@types/react-dom`, `@types/nodemailer` | TypeScript type definitions |
+| Package                                                                | Purpose                                       |
+| ---------------------------------------------------------------------- | --------------------------------------------- |
+| `typescript`                                                           | Static typing                                 |
+| `tailwindcss`, `@tailwindcss/postcss`                                  | Utility-first styling and PostCSS integration |
+| `@types/node`, `@types/react`, `@types/react-dom`, `@types/nodemailer` | TypeScript type definitions                   |
 
 ---
 
@@ -220,11 +220,11 @@ Open **http://localhost:3000** in your browser.
 
 ### Available Scripts
 
-| Script | Description |
-|---|---|
-| `npm run dev` | Start the Next.js development server on port 3000 |
-| `npm run build` | Create an optimized production build |
-| `npm run start` | Run the production server |
+| Script          | Description                                       |
+| --------------- | ------------------------------------------------- |
+| `npm run dev`   | Start the Next.js development server on port 3000 |
+| `npm run build` | Create an optimized production build              |
+| `npm run start` | Run the production server                         |
 
 ---
 
@@ -232,19 +232,19 @@ Open **http://localhost:3000** in your browser.
 
 Create a `.env` file in the `client/` directory. All of these variables are **server-side only** and are never exposed to the browser.
 
-| Variable | Description |
-|---|---|
-| `MONGODB_URI` | MongoDB connection string (must match the API server's database) |
-| `MONGODB_DB` | Database name (optional; keep identical on client and server) |
-| `BETTER_AUTH_URL` | Public URL of the Next.js app (e.g. `http://localhost:3000`) |
-| `BETTER_AUTH_SECRET` | Secret key of at least 32 random characters |
-| `GOOGLE_CLIENT_ID` | Google OAuth client ID (leave blank to hide Google sign-in) |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
-| `SMTP_HOST` | SMTP server host for password reset emails |
-| `SMTP_PORT` | SMTP port (default `587`; `465` enables TLS) |
-| `SMTP_USER` | SMTP username / sender address |
-| `SMTP_PASS` | SMTP password or app password |
-| `API_URL` | Base URL of the Express API (e.g. `http://localhost:5000`) |
+| Variable               | Description                                                      |
+| ---------------------- | ---------------------------------------------------------------- |
+| `MONGODB_URI`          | MongoDB connection string (must match the API server's database) |
+| `MONGODB_DB`           | Database name (optional; keep identical on client and server)    |
+| `BETTER_AUTH_URL`      | Public URL of the Next.js app (e.g. `http://localhost:3000`)     |
+| `BETTER_AUTH_SECRET`   | Secret key of at least 32 random characters                      |
+| `GOOGLE_CLIENT_ID`     | Google OAuth client ID (leave blank to hide Google sign-in)      |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret                                       |
+| `SMTP_HOST`            | SMTP server host for password reset emails                       |
+| `SMTP_PORT`            | SMTP port (default `587`; `465` enables TLS)                     |
+| `SMTP_USER`            | SMTP username / sender address                                   |
+| `SMTP_PASS`            | SMTP password or app password                                    |
+| `API_URL`              | Base URL of the Express API (e.g. `http://localhost:5000`)       |
 
 ### Example `.env`
 
@@ -290,14 +290,14 @@ In the Google Cloud Console, add the following to your OAuth 2.0 Web Client:
 
 ### Public Routes
 
-| Route | Description |
-|---|---|
-| `/` | Home page with hero slider, featured products, offers, benefits, categories and stores |
-| `/shop` | Product catalogue with advanced search, filters, sorting and pagination |
-| `/products/[id]` | Product details (requires login; redirects back after sign-in) |
-| `/login` | Login page with email/password and Google sign-in |
-| `/register` | Registration page (Normal User / Store Manager) |
-| `/forgot-password` | Request a password reset email |
+| Route              | Description                                                                            |
+| ------------------ | -------------------------------------------------------------------------------------- |
+| `/`                | Home page with hero slider, featured products, offers, benefits, categories and stores |
+| `/shop`            | Product catalogue with advanced search, filters, sorting and pagination                |
+| `/products/[id]`   | Product details (requires login; redirects back after sign-in)                         |
+| `/login`           | Login page with email/password and Google sign-in                                      |
+| `/register`        | Registration page (Normal User / Store Manager)                                        |
+| `/forgot-password` | Request a password reset email                                                         |
 
 ### Admin Dashboard — `/dashboard/admin`
 
@@ -316,7 +316,7 @@ In the Google Cloud Console, add the following to your OAuth 2.0 Web Client:
 ## 💳 Payment Flow
 
 1. Customer fills the delivery address form and selects a payment method at checkout.
-2. **Cash on Delivery** — the order is placed directly and appears in *My Orders*.
+2. **Cash on Delivery** — the order is placed directly and appears in _My Orders_.
 3. **Stripe** — the API returns a Stripe Checkout URL; the customer is redirected to Stripe to complete payment.
 4. Stripe redirects back to the site after payment; order and transaction statuses update based on the webhook result.
 5. The cart is cleared after successful order placement, and stock is reserved/restored automatically by the server.
@@ -344,19 +344,19 @@ This frontend is designed to be deployed on **Vercel** (or any Node.js hosting p
 
 ### Live Links
 
-| Item | Link |
-|---|---|
-| **Live Site** | `https://greenbasket.example.com` <!-- Replace --> |
-| **Client Repository** | https://github.com/mrrh-dev/GreenBasket |
-| **Server Repository** | https://github.com/mrrh-dev/GreenBasket |
+| Item                  | Link                                               |
+| --------------------- | -------------------------------------------------- |
+| **Live Site**         | `https://greenbasket.example.com` <!-- Replace --> |
+| **Client Repository** | https://github.com/mrrh-dev/GreenBasket            |
+| **Server Repository** | https://github.com/mrrh-dev/GreenBasket            |
 
 ### Demo Credentials
 
-| Role | Email | Password |
-|---|---|---|
-| **Admin** | `admin@greenbasket.com` | `••••••••` |
-| **Store Manager** | `manager@greenbasket.com` | `••••••••` |
-| **Customer** | `customer@greenbasket.com` | `••••••••` |
+| Role              | Email                      | Password   |
+| ----------------- | -------------------------- | ---------- |
+| **Admin**         | `admin@greenbasket.com`    | `••••••••` |
+| **Store Manager** | `manager@greenbasket.com`  | `••••••••` |
+| **Customer**      | `customer@greenbasket.com` | `••••••••` |
 
 > Update the placeholders above with your actual demo credentials before submitting.
 
