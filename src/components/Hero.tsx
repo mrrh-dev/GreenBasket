@@ -56,6 +56,7 @@ export function Hero() {
     <section
       className="container-page relative pb-16 pt-6"
       aria-roledescription="carousel"
+      data-hero
     >
       <div className="grid min-h-[30rem] items-center gap-8 md:grid-cols-2">
         <AnimatePresence mode="wait">

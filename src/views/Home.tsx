@@ -1,13 +1,22 @@
 'use client';
 
-import { Leaf, ShieldCheck, Tag, Truck } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Leaf,
+  ShieldCheck,
+  Tag,
+  Truck,
+} from 'lucide-react';
 import { motion } from 'motion/react';
 import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
 import { Hero } from '../components/Hero';
 import { ProductCard } from '../components/ProductCard';
 import { TiltCard } from '../components/TiltCard';
 import { Async, EmptyState, Reveal, SkeletonGrid } from '../components/ui';
 import { useFetch } from '../hooks/useFetch';
+import { api, errorMessage } from '../lib/api';
 import { discountPercent, taka } from '../lib/format';
 import type { Category, Page, Product, Store } from '../types';
 
@@ -36,38 +45,184 @@ const STEPS = [
   ['Receive', 'Your store confirms, packs and delivers the order.'],
 ];
 
-function Products({
-  query,
-  offers = false,
-}: {
-  query: string;
-  offers?: boolean;
-}) {
+function Products({ query }: { query: string }) {
   const state = useFetch<Page<Product>>(`/products?${query}`);
 
   return (
     <Async state={state} skeleton={<SkeletonGrid count={4} />}>
       {({ items }) => {
         if (!items.length) {
-          return (
-            <EmptyState
-              title={offers ? 'No offers right now' : 'No products yet'}
-            />
-          );
+          return <EmptyState title="No products yet" />;
         }
         return (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {items.map((p) =>
-              offers ? (
-                <Offer key={p._id} product={p} />
-              ) : (
-                <ProductCard key={p._id} product={p} />
-              ),
-            )}
+            {items.map((p) => (
+              <ProductCard key={p._id} product={p} />
+            ))}
           </div>
         );
       }}
     </Async>
+  );
+}
+
+const OFFER_PAGE_LIMIT = 50;
+
+/** Loads every on-sale product, following pagination until the last page. */
+function useOffers() {
+  const [state, setState] = useState<{ data?: Product[]; error?: string }>({});
+  const [version, setVersion] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setState({});
+
+    (async () => {
+      try {
+        const params = `onSale=true&inStock=true&limit=${OFFER_PAGE_LIMIT}`;
+        const first = await api<Page<Product>>(`/products?${params}&page=1`, {
+          signal: controller.signal,
+        });
+        const rest = await Promise.all(
+          Array.from({ length: Math.max(0, first.pages - 1) }, (_, i) =>
+            api<Page<Product>>(`/products?${params}&page=${i + 2}`, {
+              signal: controller.signal,
+            }),
+          ),
+        );
+        setState({
+          data: [...first.items, ...rest.flatMap((page) => page.items)],
+        });
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setState({ error: errorMessage(error) });
+        }
+      }
+    })();
+
+    return () => controller.abort();
+  }, [version]);
+
+  return {
+    data: state.data,
+    error: state.error,
+    loading: state.data === undefined,
+    reload: () => setVersion((v) => v + 1),
+  };
+}
+
+function OfferCarousel({ products }: { products: Product[] }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
+
+  const update = () => {
+    const track = trackRef.current;
+    if (!track) return;
+    setCanPrev(track.scrollLeft > 1);
+    setCanNext(track.scrollLeft + track.clientWidth < track.scrollWidth - 1);
+  };
+
+  useEffect(() => {
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, [products.length]);
+
+  const scroll = (direction: -1 | 1) => {
+    const track = trackRef.current;
+    if (!track) return;
+    track.scrollBy({
+      left:
+        direction * Math.max(Math.round(track.clientWidth * 0.8), 280),
+      behavior: 'smooth',
+    });
+  };
+
+  return (
+    <>
+      <h2 className="heading mb-6">Special offers</h2>
+
+      <div className="relative">
+        <div
+          ref={trackRef}
+          onScroll={update}
+          role="region"
+          aria-label="Special offers carousel"
+          tabIndex={0}
+          className="no-scrollbar -mx-1 flex snap-x snap-mandatory items-stretch gap-5 overflow-x-auto px-1 pb-2 pt-1"
+        >
+          {products.map((product) => (
+            <div
+              key={product._id}
+              className="w-[16.5rem] shrink-0 snap-start sm:w-[17.5rem]"
+            >
+              <Offer product={product} />
+            </div>
+          ))}
+        </div>
+
+        {products.length > 1 && (
+          <>
+            <button
+              type="button"
+              aria-label="Previous offers"
+              className="absolute left-2 top-1/2 z-10 grid size-10 -translate-y-1/2 place-content-center rounded-full border border-mint bg-white text-brand shadow-lg transition hover:bg-mint/60 disabled:pointer-events-none disabled:opacity-0"
+              disabled={!canPrev}
+              onClick={() => scroll(-1)}
+            >
+              <ChevronLeft className="size-5" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next offers"
+              className="absolute right-2 top-1/2 z-10 grid size-10 -translate-y-1/2 place-content-center rounded-full border border-mint bg-white text-brand shadow-lg transition hover:bg-mint/60 disabled:pointer-events-none disabled:opacity-0"
+              disabled={!canNext}
+              onClick={() => scroll(1)}
+            >
+              <ChevronRight className="size-5" />
+            </button>
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+
+function OffersSkeleton() {
+  return (
+    <>
+      <h2 className="heading mb-6">Special offers</h2>
+      <div className="flex gap-5 overflow-hidden" aria-busy>
+        {Array.from({ length: 4 }, (_, i) => (
+          <div
+            key={i}
+            className="skeleton h-80 w-[16.5rem] shrink-0 sm:w-[17.5rem]"
+          />
+        ))}
+      </div>
+    </>
+  );
+}
+
+function SpecialOffers() {
+  const state = useOffers();
+
+  return (
+    <Reveal className="rounded-3xl bg-mint/50 p-5 sm:p-8">
+      <Async state={state} skeleton={<OffersSkeleton />}>
+        {(products) =>
+          products.length ? (
+            <OfferCarousel products={products} />
+          ) : (
+            <>
+              <h2 className="heading mb-6">Special offers</h2>
+              <EmptyState title="No offers right now" />
+            </>
+          )
+        }
+      </Async>
+    </Reveal>
   );
 }
 
@@ -113,10 +268,7 @@ export default function Home() {
           <Products query="limit=8" />
         </Reveal>
 
-        <Reveal className="rounded-3xl bg-mint/50 p-5 sm:p-8">
-          <h2 className="heading mb-6">Special offers</h2>
-          <Products query="onSale=true&inStock=true&limit=4" offers />
-        </Reveal>
+        <SpecialOffers />
 
         <Reveal>
           <h2 className="heading mb-6">Why choose GreenBasket?</h2>

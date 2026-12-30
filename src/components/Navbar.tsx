@@ -4,7 +4,7 @@ import { LogOut, Menu, ShoppingBag, User as UserIcon, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/auth';
 import { useCart } from '../context/cart';
@@ -20,6 +20,24 @@ export function Navbar() {
   const [profileAt, setProfileAt] = useState<string | null>(null);
   const menuOpen = menuAt === pathname;
   const profileOpen = profileAt === pathname;
+  // Stay in normal flow while the hero is on screen, then pin once it scrolls past.
+  const [stuck, setStuck] = useState(false);
+
+  useEffect(() => {
+    const update = () => {
+      const hero = document.querySelector('[data-hero]');
+      setStuck(
+        hero ? hero.getBoundingClientRect().bottom <= 0 : window.scrollY > 0,
+      );
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [pathname]);
 
   const links = [
     { to: '/', label: 'Home' },
@@ -60,7 +78,13 @@ export function Navbar() {
   });
 
   return (
-    <header className="relative z-30">
+    <header
+      className={
+        stuck
+          ? 'sticky top-0 z-40 border-b border-mint/60 bg-paper/85 shadow-[0_8px_24px_-18px_rgba(18,38,26,0.45)] backdrop-blur-md'
+          : 'relative z-30'
+      }
+    >
       <div className="container-page flex h-20 items-center justify-between gap-4">
         <Logo />
         <nav className="hidden items-center gap-10 md:flex">{navLinks}</nav>

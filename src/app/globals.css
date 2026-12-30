@@ -64,6 +64,15 @@
   }
 }
 
+/* Horizontal carousels hide the scrollbar while keeping touch/trackpad scrolling */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* 3D stage used by the hero and the cards */
 .stage {
   perspective: 1100px;
