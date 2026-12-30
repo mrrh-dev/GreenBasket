@@ -530,35 +530,73 @@ function WhyChoose() {
   const reduced = useReducedMotion() ?? false;
 
   return (
-    <section>
-      <SectionIntro
-        eyebrow="Why us"
-        title="Why choose GreenBasket?"
-        text="Everything you need for a simpler, fresher grocery run."
-      />
-      <div className="grid gap-5 sm:grid-cols-2">
-        {BENEFITS.map(([Icon, title, text], i) => (
-          <motion.div
-            key={title}
-            className="h-full"
-            initial={reduced ? false : { opacity: 0, y: 24 }}
-            whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.45, delay: i * 0.08, ease: 'easeOut' }}
-          >
-            <div className="card group relative h-full overflow-hidden p-6 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand/15">
-              <Icon
-                className="pointer-events-none absolute -bottom-6 -right-5 size-36 text-brand/[0.07]"
-                aria-hidden
-              />
-              <span className="grid size-12 place-content-center rounded-2xl bg-mint text-brand">
-                <Icon className="size-6" aria-hidden />
-              </span>
-              <h3 className="mt-5 text-lg font-semibold">{title}</h3>
-              <p className="mt-2 text-sm leading-6 text-muted">{text}</p>
-            </div>
-          </motion.div>
-        ))}
+    <section className="relative overflow-hidden rounded-3xl bg-mint/30 p-5 sm:p-10 lg:p-14">
+      <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
+        <div>
+          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-brand">
+            <span className="h-px w-6 bg-brand" aria-hidden />
+            Why us
+          </p>
+          <h2 className="heading mt-2">Why choose GreenBasket?</h2>
+          <p className="mt-2 max-w-md text-sm leading-6 text-muted">
+            Everything you need for a simpler, fresher grocery run.
+          </p>
+          <span className="mt-5 block h-0.5 w-12 bg-brand" aria-hidden />
+
+          <ul className="mt-8 space-y-6">
+            {BENEFITS.map(([, title, text], i) => (
+              <motion.li
+                key={title}
+                className="flex items-start gap-4"
+                initial={reduced ? false : { opacity: 0, x: -20 }}
+                whileInView={reduced ? undefined : { opacity: 1, x: 0 }}
+                viewport={{ once: true, margin: '-60px' }}
+                transition={{
+                  duration: 0.45,
+                  delay: i * 0.08,
+                  ease: 'easeOut',
+                }}
+              >
+                <span className="grid size-11 shrink-0 place-content-center rounded-full rounded-bl-md bg-olive text-lg font-semibold text-white shadow-sm">
+                  {i + 1}
+                </span>
+                <div>
+                  <h3 className="text-base font-semibold">{title}</h3>
+                  <p className="mt-1 max-w-md text-sm leading-6 text-muted">
+                    {text}
+                  </p>
+                </div>
+              </motion.li>
+            ))}
+          </ul>
+        </div>
+
+        <motion.div
+          className="relative mx-auto aspect-square w-full max-w-md"
+          initial={reduced ? false : { opacity: 0, scale: 0.94 }}
+          whileInView={reduced ? undefined : { opacity: 1, scale: 1 }}
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: 0.6, ease: 'easeOut' }}
+        >
+          <span
+            className="absolute inset-0 rounded-full border border-olive/15"
+            aria-hidden
+          />
+          <span
+            className="absolute inset-[7%] rounded-full border border-dashed border-brand/20"
+            aria-hidden
+          />
+          <span
+            className="absolute inset-[13%] rounded-full bg-olive/90"
+            aria-hidden
+          />
+          <img
+            src="/hero/basket.webp"
+            alt="A woven basket full of fresh green vegetables"
+            loading="lazy"
+            className="absolute inset-0 m-auto w-[84%] object-contain drop-shadow-2xl"
+          />
+        </motion.div>
       </div>
     </section>
   );
